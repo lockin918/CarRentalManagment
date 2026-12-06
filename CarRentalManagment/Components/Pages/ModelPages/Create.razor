@@ -1,0 +1,66 @@
+@page "/models/create"
+@using Microsoft.EntityFrameworkCore
+@using CarRentalManagment.Data.Domain
+@inject IDbContextFactory<CarRentalManagment.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Model</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="model" OnValidSubmit="AddModel" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="name" class="form-label">Name:</label> 
+                <InputText id="name" @bind-Value="model.Name" class="form-control" /> 
+                <ValidationMessage For="() => model.Name" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="createdat" class="form-label">CreatedAt:</label> 
+                <InputDate id="createdat" @bind-Value="model.CreatedAt" class="form-control" /> 
+                <ValidationMessage For="() => model.CreatedAt" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="updatedat" class="form-label">UpdatedAt:</label> 
+                <InputDate id="updatedat" @bind-Value="model.UpdatedAt" class="form-control" /> 
+                <ValidationMessage For="() => model.UpdatedAt" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="createdby" class="form-label">CreatedBy:</label> 
+                <InputText id="createdby" @bind-Value="model.CreatedBy" class="form-control" /> 
+                <ValidationMessage For="() => model.CreatedBy" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="updatedby" class="form-label">UpdatedBy:</label> 
+                <InputText id="updatedby" @bind-Value="model.UpdatedBy" class="form-control" /> 
+                <ValidationMessage For="() => model.UpdatedBy" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/models">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Model model { get; set; } = default!;
+
+    protected override void OnInitialized() => model ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddModel()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Model.Add(model);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/models");
+    }
+}
